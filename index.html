@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Lồng Tiếng Tự Động</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 0% 0%, #ff8a8a 0, rgba(255, 138, 255, 0.6) 25%, rgba(95, 39, 205, 0.9) 55%, #050816 100%);
+      --card-bg: rgba(10, 12, 24, 0.75);
+      --accent: #00ffb3;
+      --accent-soft: rgba(0, 255, 179, 0.23);
+      --accent-2: #ff5cde;
+      --text-main: #f9fafb;
+      --text-muted: #a0aec0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background-image: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      position: relative;
+    }
+
+    /* Glow vòng ngoài */
+    .bg-glow {
+      position: absolute;
+      inset: -80px;
+      background: radial-gradient(circle at 20% 0%, rgba(0, 255, 192, 0.2), transparent 60%),
+                  radial-gradient(circle at 80% 100%, rgba(255, 92, 222, 0.2), transparent 55%);
+      filter: blur(18px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 10%, #ffffff, #12fff1, #0077ff);
+      box-shadow: 0 0 18px rgba(0, 255, 179, 0.7);
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .logo-text span:first-child {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .logo-text span:last-child {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .tag {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: linear-gradient(120deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.05));
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+    }
+
+    main {
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(5, 8, 22, 0.9));
+      padding: 1px;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.07);
+    }
+
+    .inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      gap: 28px;
+      border-radius: 23px;
+      background: radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.12), transparent 60%),
+                  radial-gradient(circle at 100% 100%, rgba(0, 255, 179, 0.15), transparent 55%),
+                  rgba(3, 6, 23, 0.9);
+      padding: 28px 28px 24px;
+    }
+
+    @media (max-width: 900px) {
+      .inner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .copy {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1.hero-title {
+      font-size: clamp(26px, 3.3vw, 32px);
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    h1.hero-title span {
+      display: block;
+    }
+
+    h1.hero-title span:nth-child(2) {
+      background: linear-gradient(120deg, #ffffff, #09ffd9, #ff71f6);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 360px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .steps-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .steps-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .primary-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-main {
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: none;
+      background: radial-gradient(circle at 0% 0%, #ffffff, #00ffb3, #00a0ff);
+      color: #020617;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-main:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-main span.pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #00ffb3;
+      box-shadow: 0 0 0 0 rgba(0, 255, 179, 0.6);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 255, 179, 0.6);
+      }
+      70% {
+        transform: scale(1.2);
+        box-shadow: 0 0 0 12px rgba(0, 255, 179, 0);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 255, 179, 0);
+      }
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 9px 14px;
+      border: 1px dashed rgba(255, 255, 255, 0.3);
+      background: rgba(15, 23, 42, 0.7);
+      cursor: pointer;
+      font-size: 12px;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .file-input-wrapper span {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .file-input-wrapper input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .file-name {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: pre-line;
+      min-height: 32px;
+    }
+
+    .status strong {
+      color: var(--accent);
+    }
+
+    /* PANEL VIDEO */
+    .preview-card {
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(15, 6, 23, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.02);
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .preview-header h2 {
+      font-size: 16px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.2);
+      border: 1px solid rgba(34, 197, 161, 0.4);
+      color: #6ee7b7;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .preview-note {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    video {
+      width: 100%;
+      max-height: 420px;
+      margin-top: 4px;
+      border-radius: 14px;
+      background: #000;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    footer {
+      margin-top: 14px;
+      text-align: right;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="bg-glow"></div>
+
+    <header>
+      <div class="logo">
+        <div class="logo-badge"></div>
+        <div class="logo-text">
+          <span>AIDub Studio</span>
+          <span>Auto voice dubbing</span>
+        </div>
+      </div>
+      <div class="tag">AI Dubbing • Whisper • TTS</div>
+    </header>
+
+    <main>
+      <div class="inner">
+        <!-- LEFT: CONTENT & CONTROLS -->
+        <section class="copy">
+          <div class="eyebrow">AI Voice Dubbing</div>
+          <h1 class="hero-title">
+            <span>Lồng tiếng tự động</span>
+            <span>cho video của bạn</span>
+          </h1>
+          <p class="hero-sub">
+            Tải video tiếng Anh, hệ thống sẽ tự động nhận diện, dịch sang tiếng Việt,
+            tạo giọng đọc mới và ghép lại vào video.
+          </p>
+
+          <div class="steps">
+            <div class="steps-row">
+              <div class="steps-dot">1</div>
+              <span>Nhận diện & tạo phụ đề tiếng Anh (Whisper).</span>
+            </div>
+            <div class="steps-row">
+              <div class="steps-dot">2</div>
+              <span>Dịch sang tiếng Việt & sinh giọng đọc (Piper TTS).</span>
+            </div>
+            <div class="steps-row">
+              <div class="steps-dot">3</div>
+              <span>Căn chỉnh, ghép audio mới & xuất video lồng tiếng.</span>
+            </div>
+          </div>
+
+          <div class="primary-actions">
+            <label class="file-input-wrapper">
+              <span>+ Chọn video</span>
+              <span style="font-size:10px;color:var(--text-muted);">mp4 / mov / mkv</span>
+              <input type="file" id="videoInput" accept="video/*" />
+            </label>
+
+            <button id="startBtn" class="btn-main">
+              <span class="pulse-dot"></span>
+              <span>Bắt đầu lồng tiếng</span>
+            </button>
+          </div>
+
+          <div id="fileName" class="file-name">Chưa chọn video.</div>
+          <div id="status" class="status">
+            <strong>Sẵn sàng.</strong> Chọn video & bấm “Bắt đầu lồng tiếng”.
+          </div>
+
+          <p class="hint">
+            Gợi ý: Dùng video ngắn khi demo (30–60 giây) để quá trình xử lý diễn ra nhanh hơn.
+          </p>
+        </section>
+
+        <!-- RIGHT: PREVIEW -->
+        <section class="preview-card">
+          <div class="preview-header">
+            <h2>2. Kết quả lồng tiếng</h2>
+            <span class="badge">Preview</span>
+          </div>
+          <div class="preview-note">
+            Video sau khi xử lý sẽ được hiển thị tại đây. Bạn có thể tua, chỉnh âm lượng hoặc tải xuống từ menu của trình phát.
+          </div>
+          <video id="resultVideo" controls></video>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      Made with ♥ for AI Dubbing Demo
+    </footer>
+  </div>
+
+  <script>
+    const videoInput = document.getElementById("videoInput");
+    const startBtn = document.getElementById("startBtn");
+    const statusDiv = document.getElementById("status");
+    const resultVideo = document.getElementById("resultVideo");
+    const fileNameEl = document.getElementById("fileName");
+
+    function setStatus(text, highlight = false) {
+      statusDiv.innerHTML = highlight ? "<strong>" + text + "</strong>" : text;
+    }
+
+    videoInput.addEventListener("change", () => {
+      if (videoInput.files[0]) {
+        fileNameEl.textContent = "Đã chọn: " + videoInput.files[0].name;
+      } else {
+        fileNameEl.textContent = "Chưa chọn video.";
+      }
+    });
+
+    startBtn.addEventListener("click", async () => {
+      if (!videoInput.files[0]) {
+        alert("Bạn hãy chọn một file video trước.");
+        return;
+      }
+
+      const file = videoInput.files[0];
+      const formData = new FormData();
+      formData.append("video", file);
+
+      startBtn.disabled = true;
+      setStatus(
+        "Đang upload video và chạy pipeline lồng tiếng...\n" +
+        "• Bước 1: Nhận diện & tạo phụ đề\n" +
+        "• Bước 2: Dịch & sinh giọng đọc\n" +
+        "• Bước 3: Ghép audio & xuất video",
+        true
+      );
+
+      try {
+        const res = await fetch("/api/dub", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error("Lỗi server: " + text);
+        }
+
+        // backend hiện đang trả về file mp4 (blob)
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        resultVideo.src = url;
+
+        setStatus("✅ Hoàn thành! Video đã lồng tiếng hiển thị bên phải.", true);
+      } catch (err) {
+        console.error(err);
+        setStatus("❌ Đã xảy ra lỗi: " + err.message);
+      } finally {
+        startBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
